@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% from 'partials/card.html' import card %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}<div class="wrap section narrow detail"><p><a href="/search"><i class="fa-solid fa-arrow-left"></i> All benefits</a></p>{{ card(item) }}</div>{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}About Us{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>About CampusHub</h1><p>Helping students find the opportunities their student ID already unlocks.</p></div></section>
+<div class="wrap section">
+  <div class="cats about">
+    <div class="cat reveal"><i class="fa-solid fa-circle-question"></i><h3>Purpose</h3><p>Benefits are scattered across government portals and company websites. CampusHub brings them together, with a focus on students in Tamil Nadu.</p></div>
+    <div class="cat reveal"><i class="fa-solid fa-bullseye"></i><h3>Mission</h3><p>Make sure no student misses financial or learning support simply because they did not know about it.</p></div>
+    <div class="cat reveal"><i class="fa-solid fa-list-check"></i><h3>Objectives</h3><p>Show sources and check dates, warn about deadlines, explain how to apply and protect privacy.</p></div>
+    <div class="cat reveal"><i class="fa-solid fa-hand-holding-heart"></i><h3>How it helps</h3><p>Search, filter, check likely eligibility and bookmark, all without creating an account.</p></div>
+  </div>
+  <form class="panel narrow" id="feedback" method="post" action="{{ url_for('about') }}">
+    <h2>Send feedback</h2>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="name">Name</label><input id="name" name="name" required minlength="2" maxlength="60" value="{{ values.get('name','') }}">
+    <label for="email">Email (optional)</label><input id="email" name="email" type="email" maxlength="120" value="{{ values.get('email','') }}">
+    <label for="message">Message</label><textarea id="message" name="message" rows="5" required minlength="10" maxlength="1000">{{ values.get('message','') }}</textarea>
+    <button class="btn">Submit feedback</button>
+  </form>
+</div>
+{% endblock %}

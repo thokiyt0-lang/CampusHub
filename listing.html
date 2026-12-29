@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>{{ title }}</h1><p>{{ intro }}</p></div></section>
+<div class="wrap section">
+  {% set a = request.args %}
+  <form class="filters" id="filters" action="{{ endpoint }}" method="get">
+    <div class="field wide"><label for="f-q">Search</label><input id="f-q" name="q" type="search" class="suggest" value="{{ a.get('q','') }}" placeholder="Type to search…" autocomplete="off"><ul class="suggestions" hidden></ul></div>
+    {% if not kind %}<div class="field"><label for="f-type">Type</label><select id="f-type" name="type"><option value="">All</option>{% for k, v in TYPES.items() %}<option value="{{ k }}" {{ 'selected' if a.get('type')==k }}>{{ v }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="field"><label for="f-cat">Category</label><select id="f-cat" name="category"><option value="">All</option>{% for c in categories %}<option value="{{ c }}" {{ 'selected' if a.get('category')==c }}>{{ c|nice }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-state">State</label><select id="f-state" name="state"><option value="">Any</option>{% for s in states %}<option {{ 'selected' if a.get('state')==s }}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-level">Education level</label><select id="f-level" name="level"><option value="">Any</option>{% for l in levels %}<option {{ 'selected' if a.get('level')==l }}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-status">Status</label><select id="f-status" name="status"><option value="">All</option>{% for v, t in [('open','Not closed'),('closing','Closing soon (30 days)'),('ongoing','No fixed deadline'),('unannounced','Date not announced'),('closed','Closed')] %}<option value="{{ v }}" {{ 'selected' if a.get('status')==v }}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-benefit">Benefit</label><select id="f-benefit" name="benefit"><option value="">Any</option>{% for v, t in [('free','Free'),('discount','Discounted'),('money','Money / loan')] %}<option value="{{ v }}" {{ 'selected' if a.get('benefit')==v }}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-sort">Sort by</label><select id="f-sort" name="sort">{% for v, t in [('','Featured'),('az','A to Z'),('recent','Recently added'),('deadline','Deadline')] %}<option value="{{ v }}" {{ 'selected' if a.get('sort','')==v }}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="filter-actions"><button class="btn js-hide">Apply</button><a class="btn ghost" href="{{ endpoint }}" id="resetBtn">Reset filters</a></div>
+  </form>
+  <div id="results">{% include 'partials/results.html' %}</div>
+</div>
+{% endblock %}

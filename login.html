@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login{% endblock %}
+{% block content %}
+<div class="wrap section"><form class="panel login" method="post">
+  <h1><i class="fa-solid fa-lock"></i> Admin Login</h1>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label for="u">Username</label><input id="u" name="username" required autocomplete="username">
+  <label for="p">Password</label><input id="p" name="password" type="password" required autocomplete="current-password">
+  <button class="btn">Sign in</button>
+</form></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% from 'partials/card.html' import card %}
+<h2>{{ results|length }} possible match{{ 'es' if results|length != 1 }}</h2>
+<p class="notice"><i class="fa-solid fa-circle-info"></i> These are suggestions only. Final eligibility is decided by the official provider.</p>
+{% if results %}<div class="grid">
+  {% for r in results %}<div class="match">{{ card(r['item'], full=false) }}
+    <div class="why"><strong>Why it matches</strong><ul>{% for x in r.reasons %}<li class="yes">{{ x }}</li>{% endfor %}{% for x in r.confirm %}<li class="maybe">Confirm: {{ x }}</li>{% endfor %}</ul></div></div>
+  {% endfor %}</div>
+{% else %}<div class="empty"><i class="fa-regular fa-face-meh"></i><h3>No matches in our records</h3><p>Check your answers, or browse all benefits.</p><a class="btn" href="/search">Browse all</a></div>{% endif %}

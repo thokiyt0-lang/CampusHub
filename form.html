@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if item_id else 'Add' }} listing{% endblock %}
+{% block content %}
+<div class="wrap section narrow"><form class="panel" method="post">
+  <h1>{{ 'Edit' if item_id else 'Add' }} listing</h1>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  {% macro text(name, label, type='text', required=false) %}<label for="{{ name }}">{{ label }}</label><input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ item.get(name) if item.get(name) is not none else '' }}" {{ 'required' if required }}>{% endmacro %}
+  {% macro area(name, label, required=false) %}<label for="{{ name }}">{{ label }}</label><textarea id="{{ name }}" name="{{ name }}" rows="3" {{ 'required' if required }}>{{ item.get(name, '') }}</textarea>{% endmacro %}
+  {% macro select(name, label) %}<label for="{{ name }}">{{ label }}</label><select id="{{ name }}" name="{{ name }}">{% for c in choices[name] %}<option value="{{ c }}" {{ 'selected' if item.get(name,'')==c }}>{{ c|title if c else 'Anyone' }}</option>{% endfor %}</select>{% endmacro %}
+  {% macro tick(name, label) %}<label class="tick"><input type="checkbox" name="{{ name }}" value="1" {{ 'checked' if item.get(name) }}> {{ label }}</label>{% endmacro %}
+  {{ select('type','Type') }}{{ text('title','Title',required=true) }}{{ text('provider','Department / brand / provider',required=true) }}
+  {{ area('description','Short description',true) }}{{ area('benefits','Benefits') }}{{ area('eligibility','Eligibility criteria') }}{{ area('documents','Required documents') }}{{ area('procedure','Steps (one per line)') }}
+  {{ text('official_url','Official website link','url',true) }}
+  <h2>Dates and checking</h2>
+  {{ select('deadline_type','Deadline type') }}{{ text('deadline','Deadline / expiry date','date') }}
+  {{ tick('deadline_confirmed','Deadline confirmed on an official source (shows countdown)') }}
+  {{ select('verification','Verification level') }}{{ text('verified_on','Last verified on','date') }}{{ text('source_url','Source link','url') }}
+  <h2>Display and filters</h2>
+  {{ select('benefit_type','Benefit type') }}{{ text('highlight','Highlight (e.g. ₹50,000 / year)') }}{{ text('original_price','Original price') }}{{ text('student_price','Student price') }}
+  {{ text('verification_method','Student verification method') }}{{ text('validity','Offer validity') }}{{ text('certificate_info','Certificate information') }}
+  {{ text('state','State (All India or a state name)') }}{{ text('levels','Education levels, comma separated (blank = any)') }}{{ text('categories','Category slugs, comma separated (e.g. government,merit)') }}{{ text('icon','Font Awesome icon classes (optional)') }}
+  {{ tick('featured','Featured') }}
+  <h2>Eligibility checker rules (blank = no rule)</h2>
+  {{ text('min_age','Minimum age','number') }}{{ text('max_age','Maximum age','number') }}{{ text('max_income','Maximum family income in ₹','number') }}{{ text('courses','Courses, comma separated (e.g. Engineering,Polytechnic)') }}{{ select('gender','Gender') }}
+  {{ tick('needs_govt_school','Needs government-school background') }}{{ tick('needs_student_id','Needs proof of student status') }}{{ tick('needs_inst_email','Needs institutional email') }}
+  <div class="actions"><button class="btn">Save listing</button><a class="btn ghost" href="{{ url_for('admin.dashboard') }}">Cancel</a></div>
+</form></div>
+{% endblock %}

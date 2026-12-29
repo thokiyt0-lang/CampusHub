@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <strong>🎓 CampusHub</strong>
+    <button id="themeButton">Dark mode</button>
+  </header>
+
+  <section class="hero">
+    <h1>Unlock the Power of Your Student ID</h1>
+    <p>One Student ID. Countless Opportunities.</p>
+    <input id="search" type="search" placeholder="Search scholarships, offers, courses..." aria-label="Search">
+  </section>
+
+  <nav id="filters">
+    <button data-type="all" class="active">All</button>
+    <button data-type="Scheme">Schemes</button>
+    <button data-type="Scholarship">Scholarships</button>
+    <button data-type="Offer">Offers</button>
+    <button data-type="Resource">Free Resources</button>
+    <button data-type="saved">Saved</button>
+  </nav>
+
+  <main id="cards"></main>
+
+  <footer>
+    <p>A college project, not a government website. Details were collected on 28 December 2026. Always confirm on the official site.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

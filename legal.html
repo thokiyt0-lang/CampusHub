@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% set titles = {'privacy':'Privacy Policy','terms':'Terms and Conditions','disclaimer':'Disclaimer'} %}
+{% block title %}{{ titles[page] }}{% endblock %}
+{% block content %}
+<div class="wrap section narrow panel"><h1>{{ titles[page] }}</h1>
+{% if page == 'privacy' %}
+<p>CampusHub has no student accounts, payments or ID uploads.</p><ul><li>Bookmarks and your theme choice stay in your browser's local storage.</li><li>Eligibility answers are processed once and not stored in the database.</li><li>Feedback (name, optional email, message) is stored so the project team can read it. Ask us to delete it at any time.</li><li>A session cookie protects forms against forgery. No advertising or tracking cookies are used.</li></ul>
+{% elif page == 'terms' %}
+<p>CampusHub is an educational project offered free of charge.</p><ul><li>Use the information as a starting point, not as a guarantee.</li><li>Applications and purchases happen on third-party websites under their own terms.</li><li>Do not misuse the site or attempt to access the admin area without permission.</li></ul>
+{% else %}
+<p>CampusHub is not affiliated with any government department or brand listed here. Trademarks belong to their owners.</p><p>Amounts, prices, deadlines and rules change. Each listing states whether it was checked against an official source, a third-party source, or not verified. The official provider alone decides eligibility. We never ask for money or for your ID documents.</p>
+{% endif %}</div>
+{% endblock %}

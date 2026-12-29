@@ -1,0 +1,147 @@
+// All the website's information. Add a new { } block to add a card.
+const benefits = [
+  {
+    "id": 1,
+    "type": "Scheme",
+    "title": "Pudhumai Penn Scheme",
+    "about": "Monthly support for girls from government schools who move on to higher education.",
+    "benefit": "₹1,000 per month paid directly into the student's bank account until the course is completed. Can be received along with other scholarships.",
+    "who": "Girls who studied Classes 6 to 12 in Tamil Nadu government schools, or in Tamil medium in government-aided schools. Only the first higher-education course counts.",
+    "lastDate": "",
+    "link": "https://www.pudhumaipenn.tn.gov.in/",
+    "source": "https://www.tnsocialwelfare.tn.gov.in/en/specilisationswoman-welfare/pudhumai-penn",
+    "checked": "Official source"
+  },
+  {
+    "id": 2,
+    "type": "Scheme",
+    "title": "Tamil Pudhalvan Scheme",
+    "about": "Monthly support for boys from government schools who move on to higher education.",
+    "benefit": "₹1,000 per month by direct bank transfer until the first higher-education course is completed. No income ceiling.",
+    "who": "Boys who studied Classes 6 to 12 in government schools, or in Tamil medium in government-aided schools, now in a UG degree, diploma or ITI course.",
+    "lastDate": "",
+    "link": "https://www.tnsocialwelfare.tn.gov.in/en/specilisationswoman-welfare/tamil-pudhalvan",
+    "source": "https://www.tnsocialwelfare.tn.gov.in/en/specilisationswoman-welfare/tamil-pudhalvan",
+    "checked": "Official source"
+  },
+  {
+    "id": 3,
+    "type": "Scheme",
+    "title": "Naan Mudhalvan",
+    "about": "Tamil Nadu's skill development initiative offering industry-oriented courses, language training and career support.",
+    "benefit": "Skill courses, language training, competitive exam coaching and career guidance.",
+    "who": "College students and youth in Tamil Nadu; each programme has its own conditions.",
+    "lastDate": "",
+    "link": "https://naanmudhalvan.tn.gov.in/about",
+    "source": "https://naanmudhalvan.tn.gov.in/about",
+    "checked": "Official source"
+  },
+  {
+    "id": 4,
+    "type": "Scholarship",
+    "title": "PM-USP Central Sector Scholarship (CSSS)",
+    "about": "Merit scholarship for college and university students. Fresh and renewal applications for 2026-27.",
+    "benefit": "Yearly scholarship paid to the bank account. See the official guidelines for the current amount.",
+    "who": "Meritorious Class 12 passouts in regular college courses. Check the percentile and income limits in the guidelines.",
+    "lastDate": "2026-12-31",
+    "link": "https://scholarships.gov.in/",
+    "source": "https://scholarships.gov.in/",
+    "checked": "Official source"
+  },
+  {
+    "id": 5,
+    "type": "Scholarship",
+    "title": "AICTE Pragati Scholarship for Girls",
+    "about": "Supports girl students in AICTE-approved technical degree and diploma courses.",
+    "benefit": "₹50,000 per year. The last date is from third-party reports; confirm on NSP.",
+    "who": "Girls admitted to first year (or second year by lateral entry) of an AICTE-approved course; family income up to ₹8 lakh; up to two girls per family.",
+    "lastDate": "2026-12-31",
+    "link": "https://scholarships.gov.in/",
+    "source": "https://aicte.gov.in/schemes/students-development-schemes",
+    "checked": "Official source"
+  },
+  {
+    "id": 6,
+    "type": "Offer",
+    "title": "GitHub Student Developer Pack",
+    "about": "A bundle of developer tools from GitHub and partners, free while you are a student.",
+    "benefit": "GitHub Pro plus partner offers. The list of partners changes, so check the pack page.",
+    "who": "Verified students aged 13 or older.",
+    "lastDate": "",
+    "link": "https://education.github.com/pack",
+    "source": "https://education.github.com/pack",
+    "checked": "Official source"
+  },
+  {
+    "id": 7,
+    "type": "Offer",
+    "title": "Microsoft Azure for Students",
+    "about": "Cloud credit and free services with no credit card required.",
+    "benefit": "US$100 credit usable within 12 months, plus free service allowances.",
+    "who": "Full-time university students.",
+    "lastDate": "",
+    "link": "https://azure.microsoft.com/en-in/free/students",
+    "source": "https://azure.microsoft.com/en-in/free/students",
+    "checked": "Official source"
+  },
+  {
+    "id": 8,
+    "type": "Offer",
+    "title": "JetBrains Student Pack",
+    "about": "Professional IDEs such as IntelliJ IDEA and PyCharm for learning.",
+    "benefit": "JetBrains IDEs and .NET tools for non-commercial study use.",
+    "who": "Full-time students in a programme lasting one year or more.",
+    "lastDate": "",
+    "link": "https://www.jetbrains.com/academy/student-pack/",
+    "source": "https://www.jetbrains.com/academy/student-pack/",
+    "checked": "Official source"
+  },
+  {
+    "id": 9,
+    "type": "Offer",
+    "title": "Spotify Premium Student",
+    "about": "Discounted music streaming for college students.",
+    "benefit": "₹69 a month instead of ₹139, verified through SheerID.",
+    "who": "Students at accredited higher-education institutions.",
+    "lastDate": "",
+    "link": "https://www.spotify.com/in-en/student/",
+    "source": "https://studentdiscountworld.com/spotify-student-discount/",
+    "checked": "Third-party source"
+  },
+  {
+    "id": 10,
+    "type": "Resource",
+    "title": "NPTEL",
+    "about": "University-level courses from IIT and IISc faculty.",
+    "benefit": "Video lectures, transcripts and weekly assignments at no cost. Certificate exam is paid (about ₹1,000 per course).",
+    "who": "",
+    "lastDate": "",
+    "link": "https://nptel.ac.in/",
+    "source": "https://nptel.ac.in/",
+    "checked": "Official source"
+  },
+  {
+    "id": 11,
+    "type": "Resource",
+    "title": "SWAYAM",
+    "about": "National platform with courses from Class 9 to post-graduation.",
+    "benefit": "Courses are free to learn. Certificate exam is paid.",
+    "who": "",
+    "lastDate": "",
+    "link": "https://swayam.gov.in/",
+    "source": "https://examform.nptel.ac.in/about",
+    "checked": "Official source"
+  },
+  {
+    "id": 12,
+    "type": "Resource",
+    "title": "Cisco Networking Academy",
+    "about": "Courses in cybersecurity, networking, Python and AI.",
+    "benefit": "Many self-paced courses are free.",
+    "who": "",
+    "lastDate": "",
+    "link": "https://www.netacad.com/",
+    "source": "https://www.netacad.com/",
+    "checked": "Official source"
+  }
+];

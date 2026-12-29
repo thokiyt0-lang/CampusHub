@@ -1,0 +1,50 @@
+{% macro badge(i) -%}
+  {% if i.status == 'closed' %}<span class="badge red">Closed</span>
+  {% elif i.status == 'closing' %}<span class="badge amber">{% if i.days_left == 0 %}Closes today{% else %}{{ i.days_left }} day{{ 's' if i.days_left != 1 }} left{% endif %}</span>
+  {% elif i.status == 'open' %}<span class="badge green">Open</span>
+  {% elif i.status == 'unannounced' %}<span class="badge grey">Date not announced</span>
+  {% else %}<span class="badge green">No fixed deadline</span>{% endif %}
+{%- endmacro %}
+
+{% macro verified(i) -%}
+  <p class="source {{ i.verification }}">
+    {% if i.verification == 'official' %}<i class="fa-solid fa-circle-check"></i> Checked against an official source on {{ i.verified_on|dmy }}.
+    {% elif i.verification == 'secondary' %}<i class="fa-solid fa-circle-info"></i> From a third-party source, {{ i.verified_on|dmy }}. Confirm on the official site.
+    {% elif i.verification == 'demo' %}<i class="fa-solid fa-flask"></i> Demonstration data, not real.
+    {% else %}<i class="fa-solid fa-triangle-exclamation"></i> Not verified. Details may be wrong; check the official site.{% endif %}
+    {% if i.source_url %}<a href="{{ i.source_url }}" target="_blank" rel="noopener">Source</a>{% endif %}
+  </p>
+{%- endmacro %}
+
+{% macro details(i) -%}
+  <dl>
+    {% if i.benefits %}<dt>Benefits</dt><dd>{{ i.benefits }}</dd>{% endif %}
+    {% if i.eligibility %}<dt>Eligibility</dt><dd>{{ i.eligibility }}</dd>{% endif %}
+    {% if i.documents %}<dt>Required documents</dt><dd>{{ i.documents }}</dd>{% endif %}
+    {% if i.verification_method %}<dt>Student verification</dt><dd>{{ i.verification_method }}</dd>{% endif %}
+    {% if i.procedure %}<dt>{{ 'Steps to redeem' if i.type == 'offer' else 'How to apply' }}</dt><dd><ol>{% for step in i.procedure.split('\n') %}<li>{{ step }}</li>{% endfor %}</ol></dd>{% endif %}
+    {% if i.validity %}<dt>Offer validity</dt><dd>{{ i.validity }}</dd>{% endif %}
+  </dl>
+{%- endmacro %}
+
+{% macro card(i, full=true) -%}
+<article class="card reveal {{ i.type }}">
+  <div class="card-top">
+    <span class="logo-badge" aria-hidden="true">{% if i.icon %}<i class="{{ i.icon }}"></i>{% elif i.type == 'offer' %}{{ i.title[:2] }}{% else %}<i class="fa-solid {{ {'scheme':'fa-landmark','scholarship':'fa-award','resource':'fa-book-open'}[i.type] }}"></i>{% endif %}</span>
+    <div><span class="kind">{{ TYPES[i.type] }}</span><h3><a href="{{ url_for('detail', item_id=i.id) }}">{{ i.title }}</a></h3><p class="provider">{{ i.provider }}</p></div>
+  </div>
+  <p>{{ i.description }}</p>
+  <div class="tags">{{ badge(i) }}{% if i.highlight %}<span class="badge blue">{{ i.highlight }}</span>{% endif %}<span class="badge grey">{{ i.state }}</span></div>
+  {% if i.student_price %}<p class="price"><strong>{{ i.student_price }}</strong> {% if i.original_price %}<s>{{ i.original_price }}</s>{% endif %}</p>{% endif %}
+  {% if i.certificate_info %}<p class="cert"><i class="fa-solid fa-certificate"></i> {{ i.certificate_info }}</p>{% endif %}
+  {% if i.deadline %}<p class="deadline"><i class="fa-regular fa-calendar"></i> Last date: <strong>{{ i.deadline|dmy }}</strong></p>
+    {% if i.type == 'scholarship' and i.status != 'closed' and i.deadline_confirmed %}<p class="countdown" data-deadline="{{ i.deadline }}T23:59:59+05:30"></p>{% elif not i.deadline_confirmed %}<p class="cert">Date not confirmed on an official source.</p>{% endif %}{% endif %}
+  {% if full and i.type != 'resource' %}<details><summary>Full details</summary>{{ details(i) }}</details>{% endif %}
+  {{ verified(i) }}
+  <div class="actions">
+    {% if i.status == 'closed' %}<a class="btn ghost" href="{{ i.official_url }}" target="_blank" rel="noopener">Official site</a>
+    {% else %}<a class="btn" href="{{ i.official_url }}" target="_blank" rel="noopener">{{ {'scheme':'Apply Now','scholarship':'Apply Now','offer':'Get Offer','resource':'Start Learning'}[i.type] }} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>{% endif %}
+    <button class="btn ghost save" data-id="{{ i.id }}" data-label="{{ 'Save Offer' if i.type == 'offer' else 'Bookmark' }}" aria-pressed="false"><i class="fa-regular fa-bookmark"></i> <span>{{ 'Save Offer' if i.type == 'offer' else 'Bookmark' }}</span></button>
+  </div>
+</article>
+{%- endmacro %}

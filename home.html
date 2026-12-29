@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% from 'partials/card.html' import card %}
+{% block title %}Home{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="floaters" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i><i class="fa-solid fa-book"></i><i class="fa-solid fa-lightbulb"></i><i class="fa-solid fa-laptop-code"></i><i class="fa-solid fa-award"></i><i class="fa-solid fa-pen-ruler"></i></div>
+  <div class="wrap">
+    <p class="pill">One Student ID. Countless Opportunities.</p>
+    <h1>Unlock the Power of Your Student ID</h1>
+    <p class="sub">Discover scholarships, government schemes, exclusive discounts and free learning resources designed for students.</p>
+    <form class="search-box" action="/search" role="search">
+      <label class="sr" for="q">Search benefits</label>
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="q" name="q" type="search" class="suggest" placeholder="Search schemes, scholarships, brands, tools…" autocomplete="off">
+      <button class="btn">Search</button>
+      <ul class="suggestions" hidden></ul>
+    </form>
+    <div class="hero-actions"><a class="btn light" href="#explore">Explore Benefits</a><a class="btn outline" href="/eligibility">Check Eligibility</a></div>
+  </div>
+</section>
+
+<section class="wrap section" id="explore">
+  <h2>Explore by category</h2>
+  <div class="cats">
+    {% for href, icon, name, text, key in [('/schemes','fa-landmark','Government Schemes','Central and Tamil Nadu support','scheme'), ('/scholarships','fa-award','Scholarships','Merit, need and technical','scholarship'), ('/offers','fa-tags','Student Offers','Software, travel and more','offer'), ('/resources','fa-book-open','Free Resources','Courses and tools','resource')] %}
+    <a class="cat reveal" href="{{ href }}"><i class="fa-solid {{ icon }}"></i><h3>{{ name }}</h3><p>{{ text }}</p><span>{{ counts[key] }} listings <i class="fa-solid fa-arrow-right"></i></span></a>
+    {% endfor %}
+  </div>
+</section>
+
+{% for heading, list, href in [('Featured student offers', featured, '/offers'), ('Latest government schemes', schemes, '/schemes'), ('Recently added scholarships', scholarships, '/scholarships')] %}
+<section class="wrap section">
+  <div class="head"><h2>{{ heading }}</h2><a href="{{ href }}">View all <i class="fa-solid fa-arrow-right"></i></a></div>
+  {% if list %}<div class="grid">{% for i in list %}{{ card(i, full=false) }}{% endfor %}</div>{% else %}<p class="empty">Nothing open in this section right now.</p>{% endif %}
+</section>
+{% endfor %}
+
+<section class="wrap section">
+  <h2>Upcoming application deadlines</h2>
+  {% if deadlines %}<ul class="timeline">{% for i in deadlines %}<li class="reveal"><span class="date">{{ i.deadline|dmy }}</span><a href="{{ url_for('detail', item_id=i.id) }}">{{ i.title }}</a>{% if i.deadline_confirmed %}<span class="countdown" data-deadline="{{ i.deadline }}T23:59:59+05:30"></span>{% else %}<span class="cert">Confirm this date officially</span>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="empty">No confirmed upcoming deadlines. Check the official portals for new cycles.</p>{% endif %}
+</section>
+
+<section class="wrap section">
+  <div class="head"><h2>Popular free educational resources</h2><a href="/resources">View all <i class="fa-solid fa-arrow-right"></i></a></div>
+  <div class="grid">{% for i in resources %}{{ card(i, full=false) }}{% endfor %}</div>
+</section>
+
+<section class="stats-band">
+  <div class="wrap">
+    <h2>CampusHub in numbers</h2>
+    <p>Counted live from our database.</p>
+    <div class="stats">{% for label, value in stats %}<div class="reveal"><strong class="counter" data-to="{{ value }}">{{ value }}</strong><span>{{ label }}</span></div>{% endfor %}</div>
+    <div class="chart-box"><canvas id="typeChart" data-chart='{{ chart|tojson }}' role="img" aria-label="Listings by type: {% for l in chart.labels %}{{ l }} {{ chart['values'][loop.index0] }}; {% endfor %}"></canvas></div>
+  </div>
+</section>
+
+<section class="wrap section narrow">
+  <h2>Frequently asked questions</h2>
+  {% for q, a in [
+    ('Do I need an account?', 'No. Browse everything freely. Bookmarks are stored in your own browser.'),
+    ('Is CampusHub free?', 'Yes. We never take payments. Offers are redeemed on the provider’s own website.'),
+    ('Is the information guaranteed?', 'No. Each listing shows how and when it was checked. Always confirm on the official site.'),
+    ('Do I upload my student ID here?', 'Never. Verification happens only with the official provider.'),
+    ('Is my eligibility form saved?', 'No. It is used once to produce your results and is not written to the database.'),
+    ('Can I use Pudhumai Penn or Tamil Pudhalvan with a scholarship?', 'The Tamil Nadu department pages say these are available in addition to other scholarships. Check each scholarship’s own rules too.')] %}
+  <details class="faq reveal"><summary>{{ q }}</summary><p>{{ a }}</p></details>
+  {% endfor %}
+</section>
+{% endblock %}

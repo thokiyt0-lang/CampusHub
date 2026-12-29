@@ -1,0 +1,326 @@
+"""Load the starting listings into the database.
+
+Run:  python seed_data.py          (only fills an empty table)
+      python seed_data.py --reset  (deletes all listings and reloads)
+
+Every record says how it was checked:
+  official   - facts seen in text from the provider's / government's own website
+  secondary  - facts taken from third-party websites; confirm before relying on them
+  unverified - only the link is listed; details were not checked
+"""
+import sqlite3
+import sys
+
+from init_db import DB_PATH, init_tables
+
+CHECKED_ON = "2026-12-28"
+
+NSP = "https://scholarships.gov.in/"
+TN_PENN = "https://www.tnsocialwelfare.tn.gov.in/en/specilisationswoman-welfare/pudhumai-penn"
+TN_PUDHALVAN = "https://www.tnsocialwelfare.tn.gov.in/en/specilisationswoman-welfare/tamil-pudhalvan"
+AICTE = "https://aicte.gov.in/schemes/students-development-schemes"
+COLLEGE = "UG,Diploma,ITI"
+ALL_LEVELS = "UG,PG,Diploma,ITI,PhD"
+
+
+def item(type, title, provider, description, url, **extra):
+    data = dict(type=type, title=title, provider=provider, description=description, official_url=url)
+    data.update(extra)
+    data.setdefault("verification", "unverified")
+    data.setdefault("source_url", url)
+    data["verified_on"] = None if data["verification"] == "unverified" else CHECKED_ON
+    return data
+
+
+LISTINGS = [
+    # ---------------------------------------------------------------- SCHEMES
+    item("scheme", "Pudhumai Penn Scheme", "Social Welfare and Women Empowerment Dept, Tamil Nadu",
+         "Monthly support for girls from government schools who move on to higher education.",
+         "https://www.pudhumaipenn.tn.gov.in/", source_url=TN_PENN, verification="official",
+         highlight="₹1,000 / month", benefit_type="money", state="Tamil Nadu", levels=COLLEGE,
+         categories="education-assistance,women", gender="female", needs_govt_school=1, featured=1,
+         benefits="₹1,000 per month paid directly into the student's bank account until the course is completed. Can be received along with other scholarships.",
+         eligibility="Girls who studied Classes 6 to 12 in Tamil Nadu government schools, or in Tamil medium in government-aided schools. Only the first higher-education course counts.",
+         documents="Commonly asked (confirm with your college): Aadhaar, school study certificate, bank passbook, college admission proof.",
+         procedure="Contact your college nodal officer after admission\nRegister through UMIS / the Penkalvi portal\nYour institution verifies and forwards the application"),
+    item("scheme", "Tamil Pudhalvan Scheme", "Social Welfare and Women Empowerment Dept, Tamil Nadu",
+         "Monthly support for boys from government schools who move on to higher education.",
+         TN_PUDHALVAN, verification="official", highlight="₹1,000 / month", benefit_type="money",
+         state="Tamil Nadu", levels=COLLEGE, categories="education-assistance", gender="male",
+         needs_govt_school=1, featured=1,
+         benefits="₹1,000 per month by direct bank transfer until the first higher-education course is completed. No income ceiling.",
+         eligibility="Boys who studied Classes 6 to 12 in government schools, or in Tamil medium in government-aided schools, now in a UG degree, diploma or ITI course.",
+         documents="School study certificate and other certificates requested by your college.",
+         procedure="Contact your college nodal officer\nSubmit your school study certificate\nThe college registers and verifies you on UMIS"),
+    item("scheme", "Naan Mudhalvan", "Tamil Nadu Skill Development Corporation",
+         "Tamil Nadu's skill development initiative offering industry-oriented courses, language training and career support.",
+         "https://naanmudhalvan.tn.gov.in/about", verification="official", highlight="Free skilling",
+         state="Tamil Nadu", levels="UG,PG,Diploma", categories="skill-development", featured=1,
+         benefits="Skill courses, language training, competitive exam coaching and career guidance.",
+         eligibility="College students and youth in Tamil Nadu; each programme has its own conditions.",
+         documents="College details and ID as requested by the programme.",
+         procedure="Visit the Naan Mudhalvan portal\nAsk your college coordinator about courses in your curriculum\nRegister for the programme you want"),
+    item("scheme", "Post-Matric Scholarship for BC / MBC / DNC (Tamil Nadu)", "BC, MBC and Minorities Welfare Dept, Tamil Nadu",
+         "Assistance with fees for backward classes students studying after Class 10.",
+         "https://umis.tn.gov.in/", source_url="https://centraluniversity.in/scholarships/umis-scholarship-portal-tamil-nadu/",
+         verification="secondary", highlight="Fee assistance", benefit_type="money", state="Tamil Nadu",
+         levels=ALL_LEVELS, categories="post-matric", deadline_type="date", deadline="2026-10-21", max_income=250000,
+         benefits="Help with tuition and other fees. The amount depends on course and hostel status.",
+         eligibility="BC, MBC or DNC students from Tamil Nadu. Income limits differ by component (commonly ₹2.5 lakh a year).",
+         documents="Community certificate, income certificate, Aadhaar-linked bank account, UMIS ID.",
+         procedure="Log in through UMIS\nApply for the post-matric scholarship\nSubmit certificates to your institution"),
+    item("scheme", "Post-Matric Scholarship for SC / ST / SCC (Tamil Nadu)", "Adi Dravidar and Tribal Welfare Dept, Tamil Nadu",
+         "Fee and maintenance support for SC, ST and SC-converted Christian students.",
+         "https://umis.tn.gov.in/", source_url="https://centraluniversity.in/scholarships/umis-scholarship-portal-tamil-nadu/",
+         verification="secondary", highlight="Fee + maintenance", benefit_type="money", state="Tamil Nadu",
+         levels=ALL_LEVELS, categories="post-matric", deadline_type="unannounced", max_income=250000,
+         benefits="Fee reimbursement and maintenance allowance as per the rules for your course.",
+         eligibility="SC, ST or SCC students from Tamil Nadu; family income commonly capped at ₹2.5 lakh a year.",
+         documents="Community certificate, income certificate, Aadhaar-linked bank account, UMIS ID.",
+         procedure="Ask your college whether the 2026-27 window is open\nApply through UMIS\nSubmit certificates for verification"),
+    item("scheme", "National Scholarship Portal (NSP)", "Government of India",
+         "One portal to apply for many central and state scholarship schemes.",
+         NSP, verification="official", highlight="Central portal", benefit_type="money", levels=ALL_LEVELS,
+         categories="national-portal", featured=1,
+         benefits="A single registration for multiple government scholarships.",
+         eligibility="Depends on the individual scheme you choose.",
+         documents="Aadhaar, mark sheets, income / community certificates and bank details, as each scheme requires.",
+         procedure="Complete One Time Registration (OTR)\nLog in and choose an eligible scheme\nSubmit before the scheme's last date\nFollow up on institute verification"),
+    item("scheme", "PM Vidyalaxmi (Education Loan)", "Ministry of Education, Government of India",
+         "Education loan programme for students admitted to eligible higher-education institutions.",
+         "https://pmvidyalaxmi.co.in/", levels="UG,PG", categories="education-assistance",
+         highlight="Education loan", benefit_type="money", deadline_type="unannounced",
+         benefits="See the official portal for loan and interest-support terms.",
+         eligibility="See the official portal for the list of institutions and income conditions.",
+         documents="See the official portal.", procedure="Check your institution is covered\nRegister on the portal\nApply to a bank through it"),
+
+    # ----------------------------------------------------------- SCHOLARSHIPS
+    item("scholarship", "PM-USP Central Sector Scholarship (CSSS)", "Department of Higher Education, Government of India",
+         "Merit scholarship for college and university students. Fresh and renewal applications for 2026-27.",
+         NSP, verification="official", highlight="Merit scholarship", benefit_type="money", levels="UG,PG",
+         categories="government,merit,need", deadline_type="date", deadline="2026-12-31", deadline_confirmed=1, featured=1,
+         benefits="Yearly scholarship paid to the bank account. See the official guidelines for the current amount.",
+         eligibility="Meritorious Class 12 passouts in regular college courses. Check the percentile and income limits in the guidelines.",
+         documents="Aadhaar, Class 12 mark sheet, income certificate, bank details.",
+         procedure="Complete OTR on NSP\nSelect the PM-USP CSSS scheme\nSubmit by 31 December 2026\nMake sure your institute verifies it (by 15 January 2027 for renewals)"),
+    item("scholarship", "AICTE Pragati Scholarship for Girls", "All India Council for Technical Education",
+         "Supports girl students in AICTE-approved technical degree and diploma courses.",
+         NSP, source_url=AICTE, verification="official", highlight="₹50,000 / year", benefit_type="money",
+         levels="UG,Diploma", categories="government,merit,technical", courses="Engineering,Polytechnic",
+         deadline_type="date", deadline="2026-12-31", max_income=800000, gender="female", featured=1,
+         benefits="₹50,000 per year of study. The 31 December 2026 date comes from third-party reports; confirm on NSP.",
+         eligibility="Girls admitted to first year (or second year by lateral entry) of an AICTE-approved course; family income up to ₹8 lakh; up to two girls per family.",
+         documents="Income certificate, admission proof, mark sheets, Aadhaar, bank details.",
+         procedure="Register on NSP\nChoose AICTE Pragati (degree or diploma)\nUpload documents and submit\nAsk your institute to verify"),
+    item("scholarship", "AICTE Saksham Scholarship", "All India Council for Technical Education",
+         "Supports specially-abled students in technical degree and diploma courses.",
+         NSP, source_url=AICTE, verification="official", highlight="₹50,000 / year", benefit_type="money",
+         levels="UG,Diploma", categories="government,need,technical", courses="Engineering,Polytechnic",
+         deadline_type="date", deadline="2026-12-31", max_income=800000,
+         benefits="₹50,000 per year of study. The 31 December 2026 date comes from third-party reports; confirm on NSP.",
+         eligibility="Students with at least 40% disability in AICTE-approved courses; family income up to ₹8 lakh.",
+         documents="Disability certificate, income certificate, admission proof, bank details.",
+         procedure="Register on NSP\nChoose AICTE Saksham\nUpload documents and submit"),
+    item("scholarship", "AICTE Swanath Scholarship", "All India Council for Technical Education",
+         "For orphans, wards of martyred armed forces personnel and students who lost a parent to Covid-19.",
+         NSP, source_url="https://scholarlify.com/b/135/aicte-swanath-scholarship", verification="secondary",
+         highlight="₹50,000 / year", benefit_type="money", levels="UG,Diploma",
+         categories="government,need,technical,economically-disadvantaged", courses="Engineering,Polytechnic",
+         deadline_type="date", deadline="2026-12-31", max_income=800000,
+         benefits="₹50,000 per year of study.",
+         eligibility="Technical degree / diploma students in the categories above; family income up to ₹8 lakh.",
+         documents="Proof of category, income certificate, admission proof, bank details.",
+         procedure="Register on NSP\nChoose AICTE Swanath\nUpload documents and submit"),
+    item("scholarship", "HDFC Bank Parivartan ECSS Scholarship", "HDFC Bank (CSR programme)",
+         "Merit-cum-need support for school, diploma, ITI, UG and PG students.",
+         "https://www.parivartanecss.com/", source_url="https://school.careers360.com/articles/hdfc-parivartan-ecss-programme-2026",
+         verification="secondary", highlight="Up to ₹75,000", benefit_type="money", levels="UG,PG,Diploma,ITI",
+         categories="private,merit,need,economically-disadvantaged", deadline_type="date", deadline="2026-12-15",
+         max_income=250000,
+         benefits="₹15,000 to ₹75,000 depending on the level of study.",
+         eligibility="At least 55% in the last exam; family income up to ₹2.5 lakh.",
+         documents="Mark sheets, income proof, fee receipt, ID and bank details.",
+         procedure="Visit the official scholarship page\nRegister and fill in the form\nUpload documents"),
+    item("scholarship", "Reliance Foundation Undergraduate Scholarship", "Reliance Foundation",
+         "Scholarship for first-year undergraduate students across India.",
+         "https://scholarships.reliancefoundation.org/", source_url="https://careerbox.in/explore/blogs/reliance-foundation-scholarship-2026-27-eligibility-amount-last-date-aptitude-test",
+         verification="secondary", highlight="Up to ₹2 lakh", benefit_type="money", levels="UG",
+         categories="private,merit,need", deadline_type="date", deadline="2026-10-05", max_income=1500000,
+         benefits="Up to ₹2 lakh over the undergraduate course.",
+         eligibility="First-year UG students; 60% in Class 12 and family income below ₹15 lakh. Includes an aptitude test.",
+         documents="Mark sheets, income proof, admission proof.",
+         procedure="Watch for the next cycle on the official site\nApply online\nTake the aptitude test"),
+
+    # ----------------------------------------------------------------- OFFERS
+    item("offer", "GitHub Student Developer Pack", "GitHub Education",
+         "A bundle of developer tools from GitHub and partners, free while you are a student.",
+         "https://education.github.com/pack", verification="official", icon="fa-brands fa-github",
+         highlight="Free", categories="software,education", min_age=13, needs_student_id=1, featured=1,
+         benefits="GitHub Pro plus partner offers. The list of partners changes, so check the pack page.",
+         eligibility="Verified students aged 13 or older.", verification_method="Institutional email or proof of enrolment on GitHub Education",
+         procedure="Create a GitHub account\nApply at GitHub Education with proof of enrolment\nAfter approval, claim each offer from the pack page",
+         validity="While you remain a verified student"),
+    item("offer", "Microsoft Azure for Students", "Microsoft",
+         "Cloud credit and free services with no credit card required.",
+         "https://azure.microsoft.com/en-in/free/students", verification="official", icon="fa-brands fa-microsoft",
+         highlight="US$100 credit", categories="software", min_age=18, needs_inst_email=1, featured=1,
+         benefits="US$100 credit usable within 12 months, plus free service allowances.",
+         eligibility="Full-time university students.", verification_method="School email address",
+         procedure="Open the Azure for Students page\nSign up with your school email\nStart using the credit",
+         validity="12 months, renewable each year while a student"),
+    item("offer", "JetBrains Student Pack", "JetBrains",
+         "Professional IDEs such as IntelliJ IDEA and PyCharm for learning.",
+         "https://www.jetbrains.com/academy/student-pack/", verification="official", highlight="Free",
+         categories="software,education", needs_student_id=1, featured=1,
+         benefits="JetBrains IDEs and .NET tools for non-commercial study use.",
+         eligibility="Full-time students in a programme lasting one year or more.",
+         verification_method="University email, ISIC / ITIC card or GitHub Student Developer Pack",
+         procedure="Open the student pack page\nChoose Apply / Request now\nVerify your student status", validity="Renewed annually while a student"),
+    item("offer", "Autodesk Education Plan", "Autodesk",
+         "AutoCAD, Fusion, Revit and other design software for students.",
+         "https://www.autodesk.com/in/education/home", verification="official", highlight="Free for 1 year",
+         categories="software,education", needs_inst_email=1,
+         benefits="Free single-user access for educational use.",
+         eligibility="Students at qualified educational institutions who meet the age requirement.",
+         verification_method="School-issued email; documents may be requested",
+         procedure="Choose a product and the student plan\nSign up with your school email\nConfirm eligibility\nDownload once verified",
+         validity="1 year, renewable while eligible"),
+    item("offer", "Notion Education Plan", "Notion",
+         "Free education plan for organising notes, tasks and projects.",
+         "https://www.notion.com/product/notion-for-education", verification="official", highlight="Free",
+         categories="productivity", needs_inst_email=1,
+         benefits="A free one-member workspace on the Education Plan.",
+         eligibility="Students at accredited colleges and universities.",
+         verification_method="Education institution email listed in the World Higher Education Database",
+         procedure="Sign up or log in with your college email\nUpgrade to the Education Plan", validity="While you remain eligible"),
+    item("offer", "Figma for Education", "Figma",
+         "Design and prototyping tools, free for verified students.",
+         "https://www.figma.com/education/", verification="official", icon="fa-brands fa-figma",
+         highlight="Free", categories="software,productivity", min_age=13, needs_student_id=1,
+         benefits="Free access to the Figma Professional tier for education.",
+         eligibility="Students over 13.", verification_method="Education status verification on Figma",
+         procedure="Go to figma.com/education/apply\nVerify your education status\nCreate an Education team", validity="While verified"),
+    item("offer", "Spotify Premium Student", "Spotify",
+         "Discounted music streaming for college students.",
+         "https://www.spotify.com/in-en/student/", source_url="https://studentdiscountworld.com/spotify-student-discount/",
+         verification="secondary", icon="fa-brands fa-spotify", highlight="About 50% off", benefit_type="discount",
+         original_price="₹139 / month", student_price="₹69 / month", categories="entertainment", needs_student_id=1, featured=1,
+         benefits="Premium features at the student price.", eligibility="Students at accredited higher-education institutions.",
+         verification_method="SheerID", procedure="Open the Spotify student page\nVerify through SheerID\nChoose a payment method on Spotify",
+         validity="Re-verify every 12 months, up to 4 years"),
+    item("offer", "YouTube Premium Student", "YouTube",
+         "Ad-free videos and YouTube Music at a student price.",
+         "https://www.youtube.com/premium/student", source_url="https://subspace.money/subscriptions",
+         verification="secondary", icon="fa-brands fa-youtube", highlight="About 40% off", benefit_type="discount",
+         original_price="₹149 / month", student_price="₹89 / month", categories="entertainment", needs_student_id=1,
+         benefits="Ad-free viewing, background play and YouTube Music Premium.", eligibility="Higher-education students at participating institutions.",
+         verification_method="SheerID", procedure="Open the student membership page\nVerify your enrolment\nSubscribe on YouTube",
+         validity="Periodic re-verification; time limit applies"),
+    item("offer", "Apple Education Pricing", "Apple India",
+         "Education pricing on Mac and iPad.", "https://www.apple.com/in-edu/store",
+         source_url="https://richdeals.in/blog/student-discounts-india-2026", verification="secondary",
+         icon="fa-brands fa-apple", highlight="Education pricing", benefit_type="discount", categories="electronics", needs_student_id=1,
+         benefits="Lower prices on selected products; seasonal extras vary. Check the store for today's prices.",
+         eligibility="University students and newly accepted students.", verification_method="Student verification (UNiDAYS / student ID)",
+         procedure="Visit the Apple Education Store\nVerify your student status\nBuy on Apple's website", validity="Offers change by season"),
+    item("offer", "Samsung Student Offers", "Samsung India",
+         "Student pricing on selected laptops, tablets and more.", "https://www.samsung.com/in/",
+         source_url="https://teenbucks.in/apple-student-discount-india-unidays-free-airpods", verification="secondary",
+         highlight="Up to 10% off*", benefit_type="discount", categories="electronics,shopping", needs_student_id=1,
+         benefits="*Extra discount reported on selected products; varies by model.", eligibility="Students who pass Samsung's verification.",
+         verification_method="Samsung Student Store login", procedure="Open Samsung India's student offers\nVerify your student status\nCheck the price at checkout",
+         validity="Varies by campaign"),
+    item("offer", "Adobe Creative Cloud for Students", "Adobe",
+         "Photoshop, Illustrator, Premiere Pro and more at a student price.", "https://www.adobe.com/in/",
+         source_url="https://swapbiswas.com/blog/adobe-student-plan-india/", verification="secondary",
+         highlight="Student plan", benefit_type="discount", student_price="₹398.99 / month (year 1)", categories="software",
+         needs_student_id=1,
+         benefits="Reported price rises to ₹699.01 a month in year two.", eligibility="Students who meet Adobe's age and enrolment rules.",
+         verification_method="School email or proof of enrolment", procedure="Open Adobe India's students and teachers plans\nVerify eligibility\nRead the term and cancellation rules before buying",
+         validity="Annual plan; promotional prices change"),
+    item("offer", "UNiDAYS", "UNiDAYS", "Free membership that unlocks student deals from many brands.",
+         "https://www.myunidays.com/", source_url="https://www.buddy4study.com/article/student-discounts-india",
+         verification="secondary", highlight="Free to join", categories="shopping", needs_inst_email=1,
+         benefits="Access to brand offers in fashion, food and lifestyle. Discounts differ by brand.",
+         eligibility="Students at supported institutions.", verification_method="College email or student ID",
+         procedure="Register\nVerify your status\nBrowse offers and follow each brand's instructions", validity="While verified"),
+    item("offer", "Student Beans", "Student Beans", "Student discount platform with codes from many brands.",
+         "https://www.studentbeans.com/", source_url="https://www.buddy4study.com/article/student-discounts-india",
+         verification="secondary", highlight="Free to join", categories="shopping,entertainment", needs_student_id=1,
+         benefits="Discount codes that differ by brand and country.", eligibility="Verified students.",
+         verification_method="College email or student ID", procedure="Register\nVerify your status\nCopy a code and use it on the brand's site", validity="While verified"),
+    item("offer", "IndiGo Student Fare", "IndiGo", "Student fare with extra baggage on domestic flights.",
+         "https://www.goindigo.in/add-on-services/student-discount.html",
+         source_url="https://www.businesstoday.in/technology/news/story/student-id-unlocks-more-than-discounts-free-gemini-ai-spotify-apple-music-and-github-perks-559106-2026-10-04",
+         verification="secondary", highlight="Up to 10% off*", benefit_type="discount", categories="travel", min_age=12, needs_student_id=1,
+         benefits="*Off the domestic base fare, with 10 kg extra check-in baggage. Saver fare only.", eligibility="Students aged 12+ with a valid ID.",
+         verification_method="Student ID or admission letter at check-in", procedure="Select the student fare while booking on IndiGo\nCarry your student ID to the airport",
+         validity="Subject to fare availability"),
+    item("offer", "Air India Student Fare", "Air India", "Student fares on domestic and international Air India flights.",
+         "https://www.airindia.com/in/en/book/exclusive-deals/student-flight-offer.html",
+         source_url="https://www.ixigo.com/travel-stories/student-senior-armed-forces-flight-discount-story-1200024",
+         verification="secondary", highlight="About 10% off*", benefit_type="discount", categories="travel", needs_student_id=1,
+         benefits="*Off the base fare, with extra baggage. Terms apply.", eligibility="Verified students.",
+         verification_method="Online student verification", procedure="Open the student offer page\nVerify your status\nBook the student fare", validity="Until further notice, per Air India's terms"),
+
+    # -------------------------------------------------------------- RESOURCES
+    item("resource", "NPTEL", "IITs and IISc", "University-level courses from IIT and IISc faculty.",
+         "https://nptel.ac.in/", verification="official", highlight="Free learning", levels="UG,PG,Diploma", featured=1,
+         categories="programming,artificial-intelligence,cybersecurity,communication-skills",
+         benefits="Video lectures, transcripts and weekly assignments at no cost.",
+         certificate_info="PAID certificate: optional proctored exam (about ₹1,000 per course)."),
+    item("resource", "SWAYAM", "Government of India", "National platform with courses from Class 9 to post-graduation.",
+         "https://swayam.gov.in/", source_url="https://examform.nptel.ac.in/about", verification="official", highlight="Free learning", featured=1,
+         categories="programming,artificial-intelligence,communication-skills",
+         benefits="Courses are free to learn.", certificate_info="PAID certificate: proctored exam fee."),
+    item("resource", "Cisco Networking Academy", "Cisco", "Courses in cybersecurity, networking, Python and AI.",
+         "https://www.netacad.com/", verification="official", highlight="Free courses", featured=1,
+         categories="cybersecurity,programming,artificial-intelligence", benefits="Many self-paced courses are free.",
+         certificate_info="Varies by course; industry certification exams are paid separately."),
+    item("resource", "freeCodeCamp", "freeCodeCamp.org", "Hands-on coding lessons and projects.",
+         "https://www.freecodecamp.org/", highlight="Free learning", icon="fa-brands fa-free-code-camp", featured=1,
+         categories="programming,web-development", benefits="Interactive coding curriculum.",
+         certificate_info="Check current certificate terms on the site."),
+    item("resource", "Microsoft Learn", "Microsoft", "Learning paths for Azure, AI, programming and more.",
+         "https://learn.microsoft.com/training/", highlight="Free learning", icon="fa-brands fa-microsoft",
+         categories="programming,artificial-intelligence,cybersecurity", benefits="Self-paced modules.",
+         certificate_info="Official Microsoft certification exams are PAID."),
+    item("resource", "Google for Developers: Learn", "Google", "Tutorials and pathways for web, Android and AI.",
+         "https://developers.google.com/learn", highlight="Free learning", icon="fa-brands fa-google",
+         categories="programming,web-development,artificial-intelligence", benefits="Guides and codelabs.",
+         certificate_info="Certifications, where offered, may be PAID."),
+    item("resource", "Infosys Springboard", "Infosys", "Digital and professional skill courses for students.",
+         "https://infyspringboard.onwingspan.com/", highlight="Free learning",
+         categories="programming,artificial-intelligence,communication-skills", benefits="Technical and soft-skill courses.",
+         certificate_info="Check certificate terms for each course."),
+    item("resource", "Khan Academy", "Khan Academy", "Lessons and practice in maths, science and computing.",
+         "https://www.khanacademy.org/", highlight="Free learning", categories="programming",
+         benefits="Videos and practice exercises.", certificate_info="Check the site for certificate availability."),
+    item("resource", "Unity Learn", "Unity", "Tutorials for building games and interactive 3D projects.",
+         "https://learn.unity.com/", highlight="Free learning", categories="game-development,programming",
+         benefits="Guided game development pathways.", certificate_info="Official Unity certifications are PAID."),
+    item("resource", "Blender Tutorials", "Blender Foundation", "Learn 3D modelling and animation with free software.",
+         "https://www.blender.org/support/tutorials/", highlight="Free learning", categories="graphic-design,game-development",
+         benefits="Official tutorial collection.", certificate_info="No certificate listed."),
+]
+
+
+def seed(path=DB_PATH, reset=False):
+    init_tables(path)
+    con = sqlite3.connect(path)
+    if reset:
+        con.execute("DELETE FROM listings")
+    if con.execute("SELECT COUNT(*) FROM listings").fetchone()[0]:
+        print("Listings already exist. Use --reset to reload them.")
+    else:
+        for row in LISTINGS:
+            columns = ", ".join(row)
+            marks = ", ".join("?" * len(row))
+            con.execute(f"INSERT INTO listings ({columns}) VALUES ({marks})", list(row.values()))
+        con.commit()
+        print(f"Added {len(LISTINGS)} listings.")
+    con.close()
+
+
+if __name__ == "__main__":
+    seed(reset="--reset" in sys.argv)

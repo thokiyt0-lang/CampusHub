@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <meta name="description" content="Scholarships, government schemes, student offers and free learning resources in one place.">
+  <title>{% block title %}CampusHub{% endblock %} | One Student ID. Countless Opportunities.</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/poppins/poppins.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="wrap nav-row">
+      <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="38" height="38"><span>Campus<b>Hub</b></span></a>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+      <nav id="menu" aria-label="Main">
+        {% set path = request.path %}
+        {% for href, label in [('/', 'Home'), ('/schemes', 'Government Schemes'), ('/scholarships', 'Scholarships'), ('/offers', 'Student Offers'), ('/resources', 'Free Resources'), ('/saved', 'Saved Benefits'), ('/about', 'About Us')] %}
+          <a href="{{ href }}" {% if path == href %}class="active" aria-current="page"{% endif %}>{{ label }}{% if href == '/saved' %} <span class="count" id="savedCount"></span>{% endif %}</a>
+        {% endfor %}
+      </nav>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+    </div>
+  </header>
+
+  <div class="toasts" id="toasts" aria-live="polite">
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div class="toast {{ category }}">{{ message }}</div>{% endfor %}
+  </div>
+
+  <main id="main" class="fade-in">{% block content %}{% endblock %}</main>
+
+  <footer>
+    <div class="wrap foot-grid">
+      <div>
+        <a class="brand" href="/"><img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="38" height="38"><span>Campus<b>Hub</b></span></a>
+        <p>One Student ID. Countless Opportunities.</p>
+        <p class="small">A student college project. Not a government website.</p>
+      </div>
+      <div><h3>Quick links</h3><a href="/schemes">Government Schemes</a><a href="/scholarships">Scholarships</a><a href="/offers">Student Offers</a><a href="/resources">Free Resources</a><a href="/eligibility">Check Eligibility</a></div>
+      <div><h3>Government portals</h3>
+        <a href="https://scholarships.gov.in/" target="_blank" rel="noopener">National Scholarship Portal</a>
+        <a href="https://umis.tn.gov.in/" target="_blank" rel="noopener">TN UMIS</a>
+        <a href="https://naanmudhalvan.tn.gov.in/" target="_blank" rel="noopener">Naan Mudhalvan</a>
+        <a href="https://swayam.gov.in/" target="_blank" rel="noopener">SWAYAM</a>
+        <a href="https://aicte.gov.in/" target="_blank" rel="noopener">AICTE</a></div>
+      <div><h3>Contact</h3><a href="/about#feedback"><i class="fa-solid fa-comment"></i> Send feedback</a><p class="small">Project team: add your college name and email in <code>templates/base.html</code>.</p>
+        <a href="/privacy">Privacy policy</a><a href="/terms">Terms and conditions</a><a href="/disclaimer">Disclaimer</a></div>
+    </div>
+    <p class="copy">© {{ today.year }} CampusHub. Brand names belong to their owners.</p>
+  </footer>
+</body>
+</html>

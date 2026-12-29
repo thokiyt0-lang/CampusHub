@@ -1,0 +1,25 @@
+/* 1. Colours. Dark mode only changes these. */
+:root { --bg: #f4f5fa; --card: #ffffff; --text: #1d2142; --blue: #2b4fd8; --purple: #7b3fe4; }
+body.dark { --bg: #0f1124; --card: #1b1e3a; --text: #eceefa; }
+
+/* 2. Page basics */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Poppins, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+button { font: inherit; cursor: pointer; border: 1px solid var(--blue); border-radius: 8px; padding: 8px 14px; background: var(--card); color: var(--text); }
+button.active { background: var(--blue); color: white; }
+
+/* 3. Header and hero */
+header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px 5%; background: var(--card); }
+.hero { text-align: center; color: white; padding: 50px 5%; background: linear-gradient(120deg, var(--blue), var(--purple)); }
+#search { width: 100%; max-width: 500px; padding: 12px; border: 0; border-radius: 10px; font: inherit; }
+
+/* 4. Filter buttons and cards */
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 20px 5%; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; padding: 0 5% 30px; }
+.card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); transition: transform 0.2s; }
+.card:hover { transform: translateY(-4px); }
+.card h3 { margin: 4px 0; }
+.card a { color: var(--blue); font-weight: bold; margin-right: 12px; }
+body.dark .card a { color: #98adff; }
+.small { font-size: 0.8rem; opacity: 0.75; }
+footer { text-align: center; padding: 20px; font-size: 0.85rem; }

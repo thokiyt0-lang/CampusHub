@@ -1,0 +1,7 @@
+{% from 'partials/card.html' import card %}
+<p class="result-count" role="status">{{ items|length }} result{{ 's' if items|length != 1 }}</p>
+{% if items %}<div class="grid">{% for i in items %}{{ card(i) }}{% endfor %}</div>
+{% else %}<div class="empty"><i class="fa-regular fa-folder-open"></i>
+  {% if empty_saved %}<h3>Nothing saved yet</h3><p>Tap the bookmark button on any benefit to keep it here.</p><a class="btn" href="/search">Browse benefits</a>
+  {% else %}<h3>No matching benefits</h3><p>Try a different word or reset the filters.</p>{% endif %}
+</div>{% endif %}
