@@ -12,7 +12,11 @@ from flask import (Flask, abort, flash, jsonify, redirect, render_template,
 import database as db
 from admin import admin_bp
 from eligibility import INCOME_RANGES, recommend
-from init_db import DB_PATH, init_tables
+from init_db import DB_PATH, init_tables, set_admin
+from seed_data import seed
+
+# Vercel sets the VERCEL variable. Only /tmp can be written there, and it is wiped often.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
 
 # Words shown in the filter drop-downs
 STATES = ["All India", "Tamil Nadu"]
@@ -48,13 +52,16 @@ def secret_key(folder: Path) -> str:
 
 
 def create_app(database=DB_PATH):
-    app = Flask(__name__)
+    # Vercel serves the public/ folder itself; on your computer Flask serves it.
+    app = Flask(__name__, static_folder="public/static", static_url_path="/static")
     app.config.update(
         DATABASE=str(database),
         SECRET_KEY=secret_key(Path(database).parent),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         MAX_CONTENT_LENGTH=64 * 1024,
+        SESSION_COOKIE_SECURE=ON_VERCEL,  # HTTPS only when hosted
+        TEMPORARY=ON_VERCEL,  # shows a warning that saved data will not last
     )
     init_tables(database)
     app.teardown_appcontext(db.close_db)
@@ -202,7 +209,8 @@ def create_app(database=DB_PATH):
                 con.execute("INSERT INTO feedback (name, email, message) VALUES (?,?,?)",
                             (values["name"], email, values["message"]))
                 con.commit()
-                flash("Thank you! Your feedback has been saved.", "success")
+                flash("Thank you! This demo site keeps feedback only temporarily." if ON_VERCEL
+                      else "Thank you! Your feedback has been saved.", "success")
                 return redirect(url_for("about") + "#feedback")
         return render_template("about.html", values=values)
 
@@ -255,5 +263,19 @@ def create_app(database=DB_PATH):
     return app
 
 
+def build_app():
+    """Make the app that both `python app.py` and Vercel use."""
+    if not ON_VERCEL:
+        return create_app()
+    database = Path("/tmp/campushub.db")
+    seed(database)  # fills the table only if it is empty
+    password = os.environ.get("ADMIN_PASSWORD", "")
+    if len(password) >= 8:
+        set_admin(os.environ.get("ADMIN_USERNAME", "admin"), password, database)
+    return create_app(database)
+
+
+app = build_app()  # Vercel looks for this top-level name
+
 if __name__ == "__main__":
-    create_app().run(debug=os.environ.get("FLASK_DEBUG") == "1")
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

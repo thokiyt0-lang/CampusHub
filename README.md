@@ -3,7 +3,7 @@
 **One Student ID. Countless Opportunities.**
 
 Flask + SQLite + HTML/CSS/JavaScript. No student login, no payments, no ID uploads.
-Fonts, icons and Chart.js are included in `static/vendor`, so the site itself works without internet
+Fonts, icons and Chart.js are included in `public/static/vendor`, so the site itself works without internet
 (only the links to official websites need it).
 
 ## Run it in VS Code
@@ -33,6 +33,20 @@ Tests: `python -m unittest discover tests`
 To reload the original listings (removes admin edits to listings): `python seed_data.py --reset`.
 To change the admin password: run `python init_db.py` again with the same username.
 
+## Deploy on Vercel
+
+1. In Vercel, import this repository. Leave the Root Directory as the repository root.
+2. Under **Settings → Environment Variables** add:
+   - `SECRET_KEY`: a long random text (run `python -c "import secrets; print(secrets.token_hex(32))"`)
+   - `ADMIN_PASSWORD`: at least 8 characters, only if you want the admin login
+   - `ADMIN_USERNAME`: optional, default `admin`
+3. Redeploy.
+
+**Limit:** Vercel only offers temporary storage, so admin edits and feedback do not last. For permanent
+changes, edit `seed_data.py` and push. For a demo of the admin features, run the site on your computer.
+
+Upload with `git push` or GitHub Desktop. Uploading loose files through the GitHub website loses the folders.
+
 ## Project structure
 
 | File | What it does |
@@ -44,7 +58,7 @@ To change the admin password: run `python init_db.py` again with the same userna
 | `init_db.py` | Database initialisation and admin account |
 | `seed_data.py` | Starting listings with sources |
 | `templates/` | Jinja HTML pages |
-| `static/css`, `static/js`, `static/images` | Design, browser behaviour, logo |
+| `public/static/` | Design, browser behaviour, logo |
 | `tests/` | Automated tests |
 
 ## How the data was checked (28 December 2026)
